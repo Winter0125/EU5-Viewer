@@ -1,0 +1,132 @@
+{
+  "generatedAt": "2026-12-03T19:01:09.715Z",
+  "eventCount": 8246,
+  "visibleEventCount": 8210,
+  "dheCount": 4277,
+  "situationCount": 24,
+  "disasterCount": 38,
+  "languages": [
+    "korean",
+    "english",
+    "japanese",
+    "simp_chinese",
+    "french",
+    "german",
+    "spanish",
+    "russian",
+    "polish",
+    "braz_por",
+    "turkish"
+  ],
+  "dlcs": [
+    {
+      "id": "d008_fate_of_the_phoenix",
+      "nameKey": "fate_of_the_phoenix_key",
+      "label": "Fate of the Phoenix",
+      "eventCount": 91
+    },
+    {
+      "id": "d009_across_the_pillars",
+      "nameKey": "across_the_pillars_key",
+      "label": "Across the Pillars",
+      "eventCount": 317
+    }
+  ],
+  "categories": [
+    {
+      "id": "DHE",
+      "count": 4130
+    },
+    {
+      "id": "government",
+      "count": 656
+    },
+    {
+      "id": "general",
+      "count": 555
+    },
+    {
+      "id": "religion",
+      "count": 552
+    },
+    {
+      "id": "situations",
+      "count": 550
+    },
+    {
+      "id": "disaster",
+      "count": 499
+    },
+    {
+      "id": "expeditions",
+      "count": 453
+    },
+    {
+      "id": "culture",
+      "count": 207
+    },
+    {
+      "id": "character",
+      "count": 202
+    },
+    {
+      "id": "economy",
+      "count": 134
+    },
+    {
+      "id": "diplomacy",
+      "count": 74
+    },
+    {
+      "id": "estates",
+      "count": 68
+    },
+    {
+      "id": "colonization",
+      "count": 62
+    },
+    {
+      "id": "missionevents",
+      "count": 40
+    },
+    {
+      "id": "exploration",
+      "count": 38
+    },
+    {
+      "id": "ai_area_conqest_events",
+      "count": 26
+    }
+  ],
+  "chunks": [
+    "ai_area_conqest_events",
+    "character",
+    "colonization",
+    "culture",
+    "dhe-a-e",
+    "dhe-f-k",
+    "dhe-l-p",
+    "dhe-q-s",
+    "dhe-t-z",
+    "diplomacy",
+    "disaster",
+    "economy",
+    "estates",
+    "expeditions",
+    "exploration",
+    "general",
+    "government",
+    "missionevents",
+    "religion",
+    "situations"
+  ],
+  "stats": {
+    "laws": 217,
+    "policies": 868,
+    "government_reforms": 384,
+    "estate_privileges": 331,
+    "societal_values": 17,
+    "modifiers": 4488,
+    "icons": 735
+  }
+}

@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Softer, eye-friendly dark gray palette instead of harsh pitch black */
+.dark {
+  --color-neutral-950: #1e2024;
+  --color-neutral-900: #26292f;
+  --color-neutral-800: #343841;
+  --color-neutral-700: #464c57;
+  --color-neutral-600: #5c6370;
+  --color-neutral-400: #a6adb9;
+  --color-neutral-100: #f0f2f5;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    font-family:
+      'Pretendard Variable',
+      'Pretendard',
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      'Apple SD Gothic Neo',
+      'Noto Sans KR',
+      sans-serif;
+  }
+}
+
+/* Custom slim scrollbars for Notion/Linear feel */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(130, 138, 152, 0.32);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(130, 138, 152, 0.52);
+}
+
+/* React Flow dark/light theme harmony */
+.react-flow__controls {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.dark .react-flow__controls-button {
+  background: #26292f !important;
+  color: #e5e7eb !important;
+  border-bottom-color: #343841 !important;
+}
+
+.dark .react-flow__controls-button:hover {
+  background: #343841 !important;
+}
+
+.dark .react-flow__minimap {
+  background: #22252a !important;
+  border: 1px solid #343841;
+  border-radius: 8px;
+}
+
+.react-flow__minimap {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.react-flow__attribution {
+  display: none;
+}
