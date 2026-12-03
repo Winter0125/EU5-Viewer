@@ -2,7 +2,7 @@ import React from 'react';
 import type { LogicNode } from '../../shared/types';
 import { humanizeLogicLeaf, humanizeScope } from '../lib/astHumanizer';
 import type { LocContext } from '../lib/locFormatter';
-import { EntityBadge } from './EntityTooltip';
+import { InlineHumanizedText } from './InlineHumanizedText';
 
 interface LogicTreeBlockProps {
   node: LogicNode;
@@ -35,17 +35,13 @@ export const LogicTreeBlock: React.FC<LogicTreeBlockProps> = ({
       >
         <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-50" />
         <div className="min-w-0 flex-1 break-words">
-          <span>{h.text}</span>
-          {h.entityRef && (
-            <span className="ml-1.5 inline-block align-middle">
-              <EntityBadge
-                entityRef={h.entityRef}
-                locCtx={locCtx}
-                compact
-                onNavigateEvent={onOpenEvent}
-              />
-            </span>
-          )}
+          <InlineHumanizedText
+            text={h.text}
+            entityRef={h.entityRef}
+            icon={h.icon}
+            locCtx={locCtx}
+            onNavigateEvent={onOpenEvent}
+          />
         </div>
       </div>
     );

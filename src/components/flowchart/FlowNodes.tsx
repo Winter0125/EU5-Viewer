@@ -17,6 +17,7 @@ import { humanizeSummaryBadge, type HumanizedLine } from '../../lib/astHumanizer
 import { getEntityName, type LocContext } from '../../lib/locFormatter';
 import { DlcBadge } from '../DlcBadge';
 import { EntityBadge } from '../EntityTooltip';
+import { InlineHumanizedText } from '../InlineHumanizedText';
 import type {
   BranchNodeData,
   ConditionNodeData,
@@ -55,20 +56,13 @@ const LineList: React.FC<{
               {line.badgeTag}
             </span>
           )}
-          {line.entityRef ? (
-            <span className="inline-flex flex-wrap items-center gap-1">
-              <span>{line.text}</span>
-              <EntityBadge
-                entityRef={line.entityRef}
-                locCtx={locCtx}
-                icon={line.icon}
-                compact
-                onNavigateEvent={onNavigateEvent}
-              />
-            </span>
-          ) : (
-            <span>{line.text}</span>
-          )}
+          <InlineHumanizedText
+            text={line.text}
+            entityRef={line.entityRef}
+            icon={line.icon}
+            locCtx={locCtx}
+            onNavigateEvent={onNavigateEvent}
+          />
         </div>
       </li>
     ))}

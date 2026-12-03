@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowUpDown,
   ArrowUpRight,
   Calendar,
   Check,
@@ -88,6 +89,8 @@ function loadLabState(manifest: DatasetManifest): LabPersistedState {
 
 type TrackerBucket = 'all' | 'pinned' | 'available' | 'upcoming' | 'completed' | 'missed';
 
+type LabSortMode = 'default' | 'remaining' | 'name' | 'chance' | 'id';
+
 type EventStatus = 'completed' | 'available' | 'upcoming' | 'missed' | 'anytime';
 
 function classifyEventStatus(
@@ -124,6 +127,7 @@ export const LabTrackerView: React.FC<LabTrackerViewProps> = ({
   const ko = locCtx.lang === 'korean';
   const [state, setState] = useState<LabPersistedState>(() => loadLabState(manifest));
   const [bucket, setBucket] = useState<TrackerBucket>('available');
+  const [sortMode, setSortMode] = useState<LabSortMode>('default');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [detailCache, setDetailCache] = useState<Record<string, EventDetail>>({});
   const [loadingDetailId, setLoadingDetailId] = useState<string | null>(null);
@@ -276,14 +280,47 @@ export const LabTrackerView: React.FC<LabTrackerViewProps> = ({
     };
 
     filtered.sort((a, b) => {
-      // Pinned always float to top unless viewing completed
+      if (sortMode === 'remaining') {
+        const getRem = (r: (typeof filtered)[number]) => {
+          const from = r.ev.dhe?.fromYear;
+          const to = r.ev.dhe?.toYear;
+          // Active window: sort by years left until expiration (smallest first)
+          if (r.status === 'available' && to !== undefined) return to - profile.year;
+          // Upcoming window: sort by years until start (soonest first)
+          if (r.status === 'upcoming' && from !== undefined) return 10000 + (from - profile.year);
+          // Expired: most recently expired first
+          if (r.status === 'missed' && to !== undefined) return 20000 + (profile.year - to);
+          // Anytime / completed without deadline go after timed events
+          return 30000;
+        };
+        const ra = getRem(a);
+        const rb = getRem(b);
+        if (ra !== rb) return ra - rb;
+        return a.title.localeCompare(b.title, ko ? 'ko' : 'en');
+      }
+
+      if (sortMode === 'name') {
+        return a.title.localeCompare(b.title, ko ? 'ko' : 'en') || a.ev.id.localeCompare(b.ev.id);
+      }
+
+      if (sortMode === 'chance') {
+        const ca = a.ev.dhe?.monthlyChance ?? -1;
+        const cb = b.ev.dhe?.monthlyChance ?? -1;
+        if (ca !== cb) return cb - ca;
+        return a.title.localeCompare(b.title, ko ? 'ko' : 'en');
+      }
+
+      if (sortMode === 'id') {
+        return a.ev.id.localeCompare(b.ev.id, undefined, { numeric: true });
+      }
+
+      // Default sort (unchanged): Pinned first -> status -> earliest start year -> end year -> ID
       if (bucket !== 'completed' && a.isPinned !== b.isPinned) {
         return a.isPinned ? -1 : 1;
       }
       if (statusOrder[a.status] !== statusOrder[b.status]) {
         return statusOrder[a.status] - statusOrder[b.status];
       }
-      // Within available/upcoming, sort by earliest start year then end year
       const ay = a.ev.dhe?.fromYear ?? 9999;
       const by = b.ev.dhe?.fromYear ?? 9999;
       if (ay !== by) return ay - by;
@@ -293,7 +330,7 @@ export const LabTrackerView: React.FC<LabTrackerViewProps> = ({
     });
 
     return filtered;
-  }, [preparedRows, bucket, query]);
+  }, [preparedRows, bucket, query, sortMode, profile.year, ko]);
 
   const toggleExpandCondition = async (ev: EventIndexItem) => {
     if (expandedId === ev.id) {
@@ -553,32 +590,50 @@ export const LabTrackerView: React.FC<LabTrackerViewProps> = ({
             </div>
           </div>
 
-          {/* Bucket Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            {bucketTabs.map((t) => {
-              const active = bucket === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setBucket(t.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${active
-                    ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
-                    : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-300 dark:hover:bg-neutral-800'
-                    }`}
-                >
-                  <span>{t.label}</span>
-                  <span
-                    className={`rounded px-1.5 py-0.25 font-mono text-[10px] ${active
-                      ? 'bg-white/20 text-white dark:bg-neutral-900/20 dark:text-neutral-950'
-                      : 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400'
+          {/* Bucket Filter Tabs + Sort Selector */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {bucketTabs.map((t) => {
+                const active = bucket === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setBucket(t.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${active
+                      ? 'border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950'
+                      : 'border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-300 dark:hover:bg-neutral-800'
                       }`}
                   >
-                    {t.count}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{t.label}</span>
+                    <span
+                      className={`rounded px-1.5 py-0.25 font-mono text-[10px] ${active
+                        ? 'bg-white/20 text-white dark:bg-neutral-900/20 dark:text-neutral-950'
+                        : 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400'
+                        }`}
+                    >
+                      {t.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative flex items-center">
+              <ArrowUpDown className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-neutral-400" />
+              <select
+                value={sortMode}
+                onChange={(e) => setSortMode(e.target.value as LabSortMode)}
+                aria-label={ko ? '정렬 기준' : 'Sort order'}
+                className="h-7 rounded-lg border border-neutral-200 bg-white pl-8 pr-6 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-300 focus:border-neutral-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200 dark:hover:border-neutral-600"
+              >
+                <option value="default">{ko ? '기본 정렬 (시작 연도순)' : 'Default (Start year)'}</option>
+                <option value="remaining">{ko ? '남은 시간 순 (마감 임박순)' : 'Time remaining (Soonest)'}</option>
+                <option value="name">{ko ? '가나다 순' : 'Name (A–Z)'}</option>
+                <option value="chance">{ko ? '발생 확률 높은순' : 'Monthly chance (High)'}</option>
+                <option value="id">{ko ? '이벤트 ID 순' : 'Event ID'}</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>

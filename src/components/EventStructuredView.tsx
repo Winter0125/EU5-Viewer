@@ -19,6 +19,7 @@ import type { UiStrings } from '../lib/i18nUi';
 import { formatLocPlain, getEntityName, type LocContext } from '../lib/locFormatter';
 import { DlcBadge } from './DlcBadge';
 import { EntityBadge } from './EntityTooltip';
+import { InlineHumanizedText } from './InlineHumanizedText';
 import { LogicTreeBlock } from './LogicTreeBlock';
 
 const EffectTreeList: React.FC<{
@@ -233,18 +234,13 @@ const EffectTreeList: React.FC<{
               {line.badgeTag}
             </span>
           )}
-          <span>{line.text}</span>
-          {line.entityRef && (
-            <span className="ml-1.5 inline-block align-middle">
-              <EntityBadge
-                entityRef={line.entityRef}
-                locCtx={locCtx}
-                icon={line.icon}
-                compact
-                onNavigateEvent={onNavigateEvent}
-              />
-            </span>
-          )}
+          <InlineHumanizedText
+            text={line.text}
+            entityRef={line.entityRef}
+            icon={line.icon}
+            locCtx={locCtx}
+            onNavigateEvent={onNavigateEvent}
+          />
         </div>
       </div>
     );
